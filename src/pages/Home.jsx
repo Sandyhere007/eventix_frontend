@@ -66,7 +66,7 @@ const Home = () => {
                 <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center text-center hover:-translate-y-1 transition duration-300">
                     <div className="w-16 h-16 bg-gray-900 text-white rounded-2xl flex items-center justify-center text-2xl mb-6 shadow-md shadow-gray-200/50"><FaShieldAlt /></div>
                     <h3 className="text-xl font-bold text-gray-900 mb-3">Secure Platform</h3>
-                    <p className="text-gray-500 text-sm leading-relaxed">Registrations are protected with OTP verification and role-based account access.</p>
+                    <p className="text-gray-500 text-sm leading-relaxed">Sign in securely and manage bookings with role-based account access.</p>
                 </div>
             </div>
 

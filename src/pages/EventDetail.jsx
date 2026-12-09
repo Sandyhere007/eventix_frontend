@@ -11,8 +11,6 @@ const EventDetail = () => {
     const [event, setEvent] = useState(null);
     const [loading, setLoading] = useState(true);
     const [bookingLoading, setBookingLoading] = useState(false);
-    const [otp, setOtp] = useState('');
-    const [showOTP, setShowOTP] = useState(false);
     const [error, setError] = useState('');
     const [successMsg, setSuccessMsg] = useState('');
 
@@ -39,16 +37,9 @@ const EventDetail = () => {
         setError('');
         setSuccessMsg('');
         try {
-            if (!showOTP) {
-                await api.post('/bookings/send-otp');
-                setShowOTP(true);
-                setSuccessMsg('OTP sent to your email. Please verify to confirm booking.');
-            } else {
-                await api.post('/bookings', { eventId: event._id, otp });
-                setSuccessMsg('Booking requested! Awaiting admin confirmation.');
-                setShowOTP(false);
-                setEvent({ ...event, availableSeats: event.availableSeats - 1 });
-            }
+            await api.post('/bookings', { eventId: event._id });
+            setSuccessMsg('Booking requested! Awaiting admin confirmation.');
+            setEvent({ ...event, availableSeats: event.availableSeats - 1 });
         } catch (err) {
             setError(err.response?.data?.message || 'Booking failed');
         } finally {
@@ -94,14 +85,8 @@ const EventDetail = () => {
                                 <div><p className="text-sm font-semibold text-gray-400 uppercase">Location</p><p className="font-bold text-gray-800">{event.location}</p></div>
                             </div>
                         </div>
-                        {showOTP && (
-                            <div className="mb-4">
-                                <label className="block text-sm font-semibold text-gray-700 mb-2">Enter OTP to Confirm</label>
-                                <input type="text" required placeholder="6-digit code" className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-gray-700 transition shadow-sm font-bold tracking-widest text-center text-lg" value={otp} onChange={(e) => setOtp(e.target.value)} maxLength="6" />
-                            </div>
-                        )}
-                        <button onClick={handleBooking} disabled={isSoldOut || bookingLoading || (showOTP && !otp)} className={`w-full py-4 px-6 rounded-xl font-bold text-lg transition shadow-lg ${isSoldOut || (successMsg && !showOTP) ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : 'bg-gray-900 hover:bg-black text-white hover:shadow-xl hover:-translate-y-1'}`}>
-                            {bookingLoading ? 'Processing...' : (showOTP ? 'Verify OTP & Confirm' : (successMsg && !showOTP ? 'Request Sent' : (isSoldOut ? 'Sold Out' : 'Confirm Registration')))}
+                        <button onClick={handleBooking} disabled={isSoldOut || bookingLoading || Boolean(successMsg)} className={`w-full py-4 px-6 rounded-xl font-bold text-lg transition shadow-lg ${isSoldOut || successMsg ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : 'bg-gray-900 hover:bg-black text-white hover:shadow-xl hover:-translate-y-1'}`}>
+                            {bookingLoading ? 'Processing...' : (successMsg ? 'Request Sent' : (isSoldOut ? 'Sold Out' : 'Request Booking'))}
                         </button>
                         {error && <p className="text-red-500 mt-4 text-center font-medium bg-red-50 p-2 rounded">{error}</p>}
                         {successMsg && <p className="text-green-600 mt-4 text-center font-medium bg-green-50 p-2 rounded">{successMsg}</p>}
